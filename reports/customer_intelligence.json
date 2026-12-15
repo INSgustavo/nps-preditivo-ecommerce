@@ -1,0 +1,105 @@
+{
+  "clientes": 2500,
+  "detratores": 0.7404,
+  "auditoria": {
+    "Primeira versão": {
+      "auc": 0.934,
+      "f1": 0.96,
+      "f1_sem_modelo": 0.915,
+      "detratores": 0.844
+    },
+    "Sem o que só se sabe depois": {
+      "auc": 0.881,
+      "f1": 0.927,
+      "f1_sem_modelo": 0.915,
+      "detratores": 0.844
+    },
+    "E com detrator de 0 a 6": {
+      "auc": 0.873,
+      "f1": 0.893,
+      "f1_sem_modelo": 0.851,
+      "detratores": 0.74
+    }
+  },
+  "modelos": {
+    "Sempre detrator": {
+      "auc": 0.5,
+      "auc_desvio": 0.0,
+      "f1": 0.851,
+      "brier": 0.26
+    },
+    "Regressão logística": {
+      "auc": 0.88,
+      "auc_desvio": 0.011,
+      "f1": 0.892,
+      "brier": 0.117
+    },
+    "Random Forest": {
+      "auc": 0.871,
+      "auc_desvio": 0.016,
+      "f1": 0.893,
+      "brier": 0.122
+    },
+    "XGBoost": {
+      "auc": 0.877,
+      "auc_desvio": 0.014,
+      "f1": 0.893,
+      "brier": 0.118
+    }
+  },
+  "momentos": {
+    "na_entrega": {
+      "auc": 0.773,
+      "auc_desvio": 0.019,
+      "f1": 0.856,
+      "brier": 0.157
+    },
+    "apos_atendimento": {
+      "auc": 0.88,
+      "auc_desvio": 0.011,
+      "f1": 0.892,
+      "brier": 0.117
+    }
+  },
+  "importancia": {
+    "complaints_count": 0.203,
+    "delivery_delay_days": 0.1282,
+    "resolution_time_days": 0.0228,
+    "customer_service_contacts": 0.0025,
+    "customer_tenure_months": 0.0006,
+    "freight_value": 0.0005,
+    "delivery_attempts": 0.0004,
+    "discount_value": 0.0002,
+    "payment_installments": -0.0002,
+    "order_value": -0.0003,
+    "customer_age": -0.0005,
+    "delivery_time_days": -0.0007,
+    "items_quantity": -0.0007
+  },
+  "intervencoes": {
+    "clientes_no_teste": 625,
+    "acoes": {
+      "parar_na_2a_reclamacao": {
+        "nome": "Agir na 2ª reclamação",
+        "clientes_atingidos": 518,
+        "detratores_a_menos": 177.7
+      },
+      "entregar_no_prazo": {
+        "nome": "Entregar no prazo",
+        "clientes_atingidos": 559,
+        "detratores_a_menos": 163.1
+      },
+      "resolver_em_2_dias": {
+        "nome": "Resolver o chamado em até 2 dias",
+        "clientes_atingidos": 449,
+        "detratores_a_menos": 45.2
+      }
+    },
+    "vagas": 100,
+    "detratores_a_menos": {
+      "ao_acaso": 39.8,
+      "maior_risco": 42.3,
+      "maior_ganho": 76.9
+    }
+  }
+}

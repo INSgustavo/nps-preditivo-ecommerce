@@ -1,10 +1,72 @@
-# NPS Preditivo para E-commerce
+# Customer Intelligence: NPS preditivo para e-commerce
 
-Modelo preditivo de NPS (Net Promoter Score) para e-commerce que antecipa clientes detratores **antes** da pesquisa de satisfação, permitindo ações preventivas pela operação.
+Prevê quais clientes vão virar detratores **antes** da pesquisa de NPS, explica o motivo e simula o que fazer a respeito.
 
-Desenvolvido como Tech Challenge da Pós-Tech AI Scientist — FIAP (Fase 1, 2026).
+**Demonstração:** [gpietro.tech/projetos/customer-intelligence](https://gpietro.tech/projetos/customer-intelligence)
+
+O projeto nasceu no Tech Challenge da Pós-Tech AI Scientist da FIAP (Fase 1, 2026) e foi ampliado depois com comparação de modelos, auditoria das métricas e simulação de intervenções, na pasta [`customer_intelligence/`](customer_intelligence).
 
 ---
+
+## O que a evolução encontrou
+
+### 1. O AUC de 0,92 da primeira versão não se sustenta
+
+A primeira versão usava a nota interna de satisfação (`csat_internal_score`) e a recompra em 30 dias. As duas só existem depois da experiência do cliente, então não estariam disponíveis na hora de prever. Ela também contava como detrator quem deu nota entre 6 e 7.
+
+A mesma Random Forest, validada em 10 rodadas:
+
+| Cenário | AUC | F1 | F1 de chamar todos de detrator |
+|---|---|---|---|
+| Primeira versão | 0,934 | 0,960 | 0,915 |
+| Sem o que só se sabe depois | 0,881 | 0,927 | 0,915 |
+| E com detrator de 0 a 6 | 0,873 | 0,893 | 0,851 |
+
+A última coluna importa: com 74% de detratores, um modelo que não aprende nada já tem F1 de 0,85.
+
+### 2. O modelo mais simples ganhou
+
+| Modelo | AUC | F1 | Erro de calibração (Brier) |
+|---|---|---|---|
+| Sempre detrator | 0,500 | 0,851 | 0,260 |
+| **Regressão logística** | **0,880 ± 0,011** | 0,892 | **0,117** |
+| XGBoost | 0,877 ± 0,014 | 0,893 | 0,118 |
+| Random Forest | 0,871 ± 0,016 | 0,893 | 0,122 |
+
+Os três empatam dentro da margem. Fiquei com a regressão logística porque cada peso é legível e a conta cabe no navegador.
+
+### 3. Prever cedo custa precisão
+
+| Quando prever | AUC |
+|---|---|
+| Na entrega, antes de qualquer reclamação | 0,773 |
+| Depois do atendimento | 0,880 |
+
+### 4. Maior risco não é o melhor alvo
+
+Com 100 vagas para uma ação de atendimento em 625 clientes do teste, quantos detratores o modelo prevê evitar:
+
+| Como escolher | Detratores a menos |
+|---|---|
+| Ao acaso | 40 |
+| Maior risco | 42 |
+| **Maior ganho previsto** | **77** |
+
+Quem está no topo do risco muitas vezes já está perdido. Vale mais agir em quem ainda muda de lado.
+
+> Essa simulação mostra associação, não prova efeito. Ela diz o que testar primeiro, com grupo de controle.
+
+### Rodar
+
+```bash
+pip install -r requirements.txt
+python -m customer_intelligence   # grava reports/customer_intelligence.json e web/modelo.json
+pytest
+```
+
+---
+
+# O projeto original
 
 ## Pipeline
 
@@ -22,12 +84,7 @@ A base analisada apresenta **74% dos clientes como detratores** (NPS ≤ 6) e um
 
 ## Resultados
 
-| Modelo | Tipo | Métrica | Resultado |
-|--------|------|---------|-----------|
-| XGBoost | Classificação (detrator?) | AUC-ROC | ~0.92 |
-| XGBoost | Classificação (detrator?) | F1-Score | ~0.95 |
-| Random Forest | Regressão (nota NPS 0–10) | R² | ~0.65 |
-| Random Forest | Regressão (nota NPS 0–10) | MAE | ~1.2 pontos |
+As métricas de classificação estão em [O que a evolução encontrou](#o-que-a-evolução-encontrou). Na regressão da nota de 0 a 10, a Random Forest da primeira versão chegou a R² de ~0,65 e erro médio de ~1,2 ponto, também com as variáveis posteriores à pesquisa.
 
 ### Drivers de insatisfação identificados
 
@@ -56,6 +113,8 @@ O projeto segue a metodologia **CRISP-DM** de ponta a ponta:
 ## Estrutura do Repositório
 
 ```
+├── customer_intelligence/         # Evolução: auditoria, comparação e intervenções
+├── tests/                         # Testes da evolução
 ├── data/                          # Bases de dados centralizadas (original + processadas)
 │
 ├── Tratamento de Dados/
@@ -72,8 +131,7 @@ O projeto segue a metodologia **CRISP-DM** de ponta a ponta:
 ├── Storytelling/                  # Narrativa executiva e comunicação de insights
 │
 ├── Apresentacao_NPS_FIAP.pptx     # Slide deck da apresentação
-├── Apresentação Executiva.pdf     # PDF executivo
-└── Video de Apresentação.mp4      # Vídeo de apresentação
+└── Apresentação Executiva.pdf     # PDF executivo
 ```
 
 ---
